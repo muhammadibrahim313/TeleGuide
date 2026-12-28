@@ -75,15 +75,13 @@ AI_OFF = "The AI is not available right now. Everything else in this app still w
 
 # Initialize GROQ client with API key from secrets
 @st.cache_resource
-def get_groq_client():
-    try:
-        # Fetch the API key from secrets
-        api_key = st.secrets["GROQ_API_KEY"]
-        return Groq(api_key=api_key)
-    except Exception:
-        return None  # the page still opens; the answers say that the AI is not available
+def get_groq_client(api_key):  # a new key makes a new client
+    return Groq(api_key=api_key)
 
-client = get_groq_client()
+try:
+    client = get_groq_client(st.secrets["GROQ_API_KEY"])
+except Exception:
+    client = None  # the page still opens; the answers say that the AI is not available
 
 # Process text query function
 def process_text_query(query, model="openai/gpt-oss-120b"):
