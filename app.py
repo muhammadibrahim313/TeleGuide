@@ -85,7 +85,7 @@ def get_groq_client():
 client = get_groq_client()
 
 # Process text query function
-def process_text_query(query, model="llama-3.2-90b-vision-preview"):
+def process_text_query(query, model="openai/gpt-oss-120b"):
     try:
         with st.spinner("Processing your query..."):
             response = client.chat.completions.create(
@@ -120,7 +120,7 @@ def extract_text_from_image(image_base64):
         return None
 
 # Process image query function
-def process_image_query(image_base64, query, model="llama3-8b-8192"):
+def process_image_query(image_base64, query, model="openai/gpt-oss-120b"):
     try:
         text_from_image = extract_text_from_image(image_base64)
         if text_from_image:
