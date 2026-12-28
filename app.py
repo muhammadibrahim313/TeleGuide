@@ -71,6 +71,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+AI_OFF = "The AI is not available right now. Everything else in this app still works."
+
 # Initialize GROQ client with API key from secrets
 @st.cache_resource
 def get_groq_client():
@@ -78,9 +80,8 @@ def get_groq_client():
         # Fetch the API key from secrets
         api_key = st.secrets["GROQ_API_KEY"]
         return Groq(api_key=api_key)
-    except Exception as e:
-        st.error(f"Error initializing GROQ client: {str(e)}")
-        return None
+    except Exception:
+        return None  # the page still opens; the answers say that the AI is not available
 
 client = get_groq_client()
 
@@ -95,8 +96,8 @@ def process_text_query(query, model="openai/gpt-oss-120b"):
                 model=model,
             )
             return response.choices[0].message.content
-    except Exception as e:
-        st.error(f"Error processing query: {str(e)}")
+    except Exception:
+        st.info(AI_OFF)
         return None
 
 # Extract text from image function
@@ -115,8 +116,8 @@ def extract_text_from_image(image_base64):
                 model="llava-v1.5-7b-4096-preview",  # Use LLaVA model ID
             )
             return response.choices[0].message.content
-    except Exception as e:
-        st.error(f"Error extracting text from image: {str(e)}")
+    except Exception:
+        st.info(AI_OFF)
         return None
 
 # Process image query function
@@ -135,8 +136,8 @@ def process_image_query(image_base64, query, model="openai/gpt-oss-120b"):
                 return response.choices[0].message.content
         else:
             return None
-    except Exception as e:
-        st.error(f"Error analyzing image: {str(e)}")
+    except Exception:
+        st.info(AI_OFF)
         return None
 
 # Convert image to base64 format and handle size reduction if necessary
@@ -217,7 +218,7 @@ elif selected == "Image Analysis":
     
     if image_file:
         image = Image.open(image_file)
-        st.image(image, caption="Uploaded Image", use_column_width=True)
+        st.image(image, caption="Uploaded Image", width="stretch")
         
         query = st.text_input("Enter your query about this image:")
         
